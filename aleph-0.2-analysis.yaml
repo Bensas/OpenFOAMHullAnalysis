@@ -1,0 +1,43 @@
+# Example batch: compare hulls for a ~1 m autonomous surface vessel.
+#   hullfoam run aleph-0.2-analysis.yaml
+# Paths are relative to this file.
+
+project: aleph-0.2-analysis
+output_dir: ./runs
+
+openfoam:
+  image: opencfd/openfoam-default:2412
+  n_procs: 8                 # Docker Desktop must have at least this many CPUs assigned
+
+water:
+  type: salt                # fresh | salt | custom (custom needs rho and nu)
+  temperature_c: 18
+
+speeds_mps: [0.5, 0.75, 1.0, 1.25, 1.5]
+
+# Applied to every hull unless the hull overrides it.
+hull_defaults:
+  units: mm                  # STL units: m, mm, cm, in, ft
+  up: +y                     # model axis that points up (Fusion 360 default: +y)
+  forward: +x                # model axis that points to the bow
+  mass_kg: 4.0               # all-up displacement; draft is solved from this
+  # lcg_m: 0.46              # optional: LCG from the aft-most point -> static trim is solved too
+  # vcg_m: 0.05              # optional: VCG above the lowest point (only used with lcg_m)
+
+mesh:
+  preset: medium             # coarse (setup check only) | medium (default) | fine (verification)
+
+solver:
+  max_iterations: 5000
+  min_iterations: 1500
+  average_window: 400        # iterations averaged for the final forces
+  convergence_tolerance: 0.01
+
+analysis:
+  propulsive_efficiency: 0.40   # battery -> thrust; only used for the Wh/km (electrical) estimate
+
+hulls:
+  - name: aleph-0.2
+    file: hulls/aleph-0.2.stl
+    mass_kg: 4
+
